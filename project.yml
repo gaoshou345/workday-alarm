@@ -17,8 +17,8 @@ targets:
     sources:
       - path: AlarmApp/Sources
       - path: AlarmCore/Sources/AlarmCore
-    resources:
       - path: AlarmApp/Resources
+        buildPhase: resources
     info:
       path: AlarmApp/Info.plist
       properties:
