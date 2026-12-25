@@ -1,0 +1,11 @@
+.DS_Store
+.tools/
+build/
+Payload/
+WorkdayAlarm.xcodeproj/
+AlarmApp/Info.plist
+AlarmCore/.build/
+AlarmCore/.swiftpm/
+.swiftpm/
+xcuserdata/
+DerivedData/
