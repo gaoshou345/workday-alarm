@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大小周闹钟 · 界面预览</title>
+<style>
+  :root {
+    --bg: #000;
+    --card: #1c1c1e;
+    --accent: #ff9500;
+    --text: #fff;
+    --secondary: #98989f;
+    --tertiary: #8e8e93;
+    --sep: #38383a;
+    --track: #39393d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(1200px 700px at 50% 0%, #1d1d22 0%, #0c0c0e 60%, #08080a 100%);
+    color: #e8e8ed;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+    gap: 18px;
+  }
+  .page-head { text-align: center; max-width: 560px; }
+  .page-head h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: .3px; }
+  .page-head p { margin: 0; font-size: 13px; line-height: 1.6; color: #9a9aa3; }
+
+  /* ---------- phone frame ---------- */
+  .phone {
+    width: 412px;
+    height: 866px;
+    padding: 10px;
+    border-radius: 62px;
+    background: #131315;
+    box-shadow: 0 0 0 1px #2c2c2f, 0 34px 90px rgba(0,0,0,.65), inset 0 0 0 1px #202024;
+    flex: none;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 52px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* ---------- status bar ---------- */
+  .statusbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    padding: 18px 30px 0 34px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 60;
+    pointer-events: none;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .2px;
+  }
+  .island {
+    position: absolute;
+    top: 12px; left: 50%;
+    width: 122px; height: 35px;
+    transform: translateX(-50%);
+    border-radius: 20px;
+    background: #000;
+    box-shadow: inset 0 0 0 1px #161618;
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+
+  /* ---------- alarm list ---------- */
+  .page { position: absolute; inset: 0; background: var(--bg); }
+  .list-page { overflow-y: auto; padding-bottom: 24px; }
+  .list-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 62px 20px 10px 24px;
+  }
+  .list-head h2 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: .2px; }
+  .plus-btn {
+    background: none; border: none; padding: 8px; cursor: pointer; line-height: 0;
+    border-radius: 50%;
+  }
+  .plus-btn:hover { background: rgba(255,149,0,.12); }
+  .alarm-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px 12px 24px;
+    cursor: pointer;
+    position: relative;
+  }
+  .alarm-row:active { background: #0e0e10; }
+  .alarm-row::after {
+    content: ""; position: absolute; left: 24px; right: 0; bottom: 0;
+    height: .5px; background: var(--sep);
+  }
+  .alarm-time {
+    font-size: 46px; font-weight: 400; letter-spacing: -1.4px; line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .alarm-row.off .alarm-time { color: rgba(255,255,255,.42); }
+  .alarm-sub { font-size: 14px; color: var(--secondary); margin-top: 2px; max-width: 250px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .empty {
+    text-align: center; color: var(--secondary); font-size: 15px; padding: 44px 0;
+  }
+  .list-footer { padding: 16px 24px 0; font-size: 13px; line-height: 1.55; color: var(--tertiary); }
+  .list-footer .warn { color: #ff9f0a; margin-bottom: 6px; display: flex; gap: 6px; }
+
+  /* ---------- ios switch ---------- */
+  .switch {
+    position: relative; flex: none;
+    width: 51px; height: 31px;
+    border-radius: 16px;
+    border: none; padding: 0;
+    background: var(--track);
+    transition: background .2s;
+    cursor: pointer;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.35);
+    transition: transform .2s;
+  }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(20px); }
+
+  /* ---------- edit sheet ---------- */
+  .dim {
+    position: absolute; inset: 0; background: rgba(0,0,0,.55);
+    opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 15;
+  }
+  .dim.show { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; top: 10px; bottom: 0;
+    background: var(--bg);
+    border-radius: 12px 12px 0 0;
+    transform: translateY(110%);
+    transition: transform .34s cubic-bezier(.32,.72,0,1);
+    z-index: 20;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet.open { transform: translateY(0); }
+  .grabber { width: 36px; height: 5px; border-radius: 3px; background: #4a4a4e; margin: 6px auto 0; flex: none; }
+  .navbar {
+    flex: none;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    height: 50px; padding: 0 16px;
+  }
+  .navbar .nav-side { font-size: 17px; color: var(--accent); background: none; border: none;
+    padding: 6px 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+  .navbar .nav-side:hover { opacity: .75; }
+  .navbar .nav-side.right { justify-self: end; font-weight: 600; }
+  .navbar .nav-title { font-size: 17px; font-weight: 600; }
+  .sheet-body { flex: 1; overflow-y: auto; padding-bottom: 30px; }
+
+  /* ---------- wheel picker ---------- */
+  .wheel {
+    position: relative;
+    height: 216px;
+    margin: 10px 16px 8px;
+    display: flex; justify-content: center; align-items: stretch;
+    overflow: hidden;
+  }
+  .wheel-band {
+    position: absolute; left: 26px; right: 26px; top: 50%;
+    height: 42px; transform: translateY(-50%);
+    border-radius: 10px;
+    background: rgba(255,255,255,.09);
+  }
+  .wheel-col { position: relative; width: 86px; height: 100%; z-index: 1; }
+  .wheel-item {
+    height: 43px; line-height: 43px;
+    text-align: center;
+    font-size: 23px; font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    user-select: none; cursor: pointer;
+    opacity: 0; transition: opacity .16s, transform .16s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .push-page, .dim, .switch, .switch::after, .wheel-item { transition: none !important; }
+  }
+
+  /* ---------- grouped cards ---------- */
+  .group {
+    margin: 14px 16px 0;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .row {
+    position: relative;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 47px;
+    padding: 9px 16px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .row + .row::before {
+    content: ""; position: absolute; left: 16px; right: 0; top: 0;
+    height: .5px; background: var(--sep);
+  }
+  .row.static { cursor: default; }
+  .row .value { color: var(--accent); font-size: 17px; text-align: right; }
+  .row .chev { flex: none; line-height: 0; }
+  .row .label-input {
+    flex: 1; min-width: 0;
+    background: none; border: none; outline: none;
+    text-align: right; color: var(--secondary);
+    font-size: 17px; font-family: inherit; padding: 0;
+  }
+  .row .label-input::placeholder { color: #6e6e75; }
+  .group-footer { padding: 8px 16px 0; font-size: 12px; line-height: 1.55; color: var(--tertiary); }
+
+  /* ---------- repeat page ---------- */
+  .push-page {
+    position: absolute; inset: 0; background: var(--bg); z-index: 30;
+    transform: translateX(100%);
+    transition: transform .32s cubic-bezier(.32,.72,0,1);
+    display: flex; flex-direction: column;
+  }
+  .push-page.in { transform: translateX(0); }
+  .push-body { flex: 1; overflow-y: auto; padding-top: 56px; padding-bottom: 30px; }
+  .opt-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 47px; padding: 9px 16px; cursor: pointer; position: relative;
+  }
+  .opt-row + .opt-row::before {
+    content: ""; position: absolute; left: 16px; right: 0; top: 0;
+    height: .5px; background: var(--sep);
+  }
+  .opt-row:active { background: #161618; }
+  .opt-title { font-size: 17px; }
+  .opt-sub { font-size: 12px; color: var(--tertiary); margin-top: 2px; line-height: 1.4; }
+  .opt-check { flex: none; line-height: 0; opacity: 0; }
+  .opt-row.selected .opt-check { opacity: 1; }
+  .toggle-row .opt-title { flex: 1; }
+
+  /* ---------- bottom helper ---------- */
+  .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 640px; }
+  .jump button {
+    background: #1c1c1f; color: #d5d5da;
+    border: 1px solid #2c2c30; border-radius: 999px;
+    padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .jump button:hover { background: #28282c; }
+  .jump button.active { border-color: var(--accent); color: var(--accent); }
+  .hint { font-size: 12px; color: #77777f; text-align: center; max-width: 560px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>大小周闹钟 · 界面预览</h1>
+  <p>纯静态示意，不是真实运行（不会响铃）。可以直接在手机框里点：点闹钟行进入编辑、点「重复 / 铃声」进对应页面、开关和滚轮都能点，保存后列表会更新。</p>
+</header>
+
+<div class="phone">
+  <div class="screen" id="screen">
+    <div class="statusbar">
+      <span id="status-clock">22:15</span>
+      <span class="island"></span>
+      <span class="status-icons">
+        <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="6" width="3" height="6" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="11" rx="3" stroke="#fff" stroke-opacity=".45"/><rect x="2.5" y="2.5" width="16" height="8" rx="1.8" fill="#fff"/><path d="M25 4.5v4c1-.4 1-3.6 0-4z" fill="#fff" fill-opacity=".5"/></svg>
+      </span>
+    </div>
+
+    <!-- 闹钟列表 -->
+    <section class="page list-page" id="page-list">
+      <div class="list-head">
+        <h2>闹钟</h2>
+        <button class="plus-btn" onclick="openNew()" aria-label="添加闹钟">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 5v16M5 13h16" stroke="#FF9500" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="alarm-rows"></div>
+      <div class="list-footer" id="list-footer"></div>
+    </section>
+
+    <!-- 半透明遮罩 -->
+    <div class="dim" id="dim" onclick="closeSheet()"></div>
+
+    <!-- 编辑面板（sheet） -->
+    <section class="sheet" id="sheet-edit" aria-label="编辑闹钟">
+      <div class="grabber"></div>
+      <div class="navbar">
+        <button class="nav-side" onclick="closeSheet()">取消</button>
+        <span class="nav-title" id="edit-title">添加闹钟</span>
+        <button class="nav-side right" onclick="saveDraft()">保存</button>
+      </div>
+      <div class="sheet-body">
+        <div class="wheel">
+          <div class="wheel-band"></div>
+          <div class="wheel-col" id="wheel-hour"></div>
+          <div class="wheel-col" id="wheel-minute"></div>
+        </div>
+
+        <div class="group">
+          <div class="row" onclick="pushRepeat()">
+            <span>重复</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="value" id="edit-repeat-value">工作日</span>
+              <span class="chev"><svg width="8" height="14" viewBox="0 0 8 14" fill="none"><path d="M1.5 1.5L6.5 7l-5 5.5" stroke="#7c7c82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </div>
+          <div class="row static">
+            <span>标签</span>
+            <input class="label-input" id="edit-label" type="text" placeholder="闹钟" maxlength="30" autocomplete="off">
+          </div>
+          <div class="row" onclick="pushSound()">
+            <span>铃声</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="value" id="edit-sound-value">默认铃声</span>
+              <span class="chev"><svg width="8" height="14" viewBox="0 0 8 14" fill="none"><path d="M1.5 1.5L6.5 7l-5 5.5" stroke="#7c7c82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </div>
+          <div class="row static">
+            <span>稍后提醒</span>
+            <button class="switch on" id="edit-snooze" onclick="toggleSnooze()" aria-label="稍后提醒"></button>
+          </div>
+        </div>
+        <div class="group-footer">「稍后提醒」会提供 9 分钟的贪睡按钮；「工作日」按大小周 + 法定节假日 + 调休自动判断。</div>
+      </div>
+    </section>
+
+    <!-- 重复设置 -->
+    <section class="push-page" id="page-repeat" aria-label="重复">
+      <div class="navbar" style="margin-top:56px; flex:none;">
+        <button class="nav-side" onclick="popPage('page-repeat')">
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none"><path d="M9.5 2L2.5 10l7 8" stroke="#FF9500" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="repeat-back-title">添加闹钟</span>
+        </button>
+        <span class="nav-title">重复</span>
+        <span></span>
+      </div>
+      <div class="push-body" style="padding-top:4px;">
+        <div class="group">
+          <div class="opt-row" id="opt-workdays" onclick="setRuleKind('workdays')">
+            <div>
+              <div class="opt-title">仅工作日</div>
+              <div class="opt-sub">按大小周自动判断，法定节假日休息、调休上班日照常响</div>
+            </div>
+            <span class="opt-check"><svg width="16" height="13" viewBox="0 0 16 13" fill="none"><path d="M2 6.5l4 4L14 2.5" stroke="#FF9500" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="opt-row" id="opt-everyday" onclick="setRuleKind('everyday')">
+            <div><div class="opt-title">每天</div></div>
+            <span class="opt-check"><svg width="16" height="13" viewBox="0 0 16 13" fill="none"><path d="M2 6.5l4 4L14 2.5" stroke="#FF9500" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="opt-row" id="opt-custom" onclick="setRuleKind('custom')">
+            <div><div class="opt-title">自定义</div></div>
+            <span class="opt-check"><svg width="16" height="13" viewBox="0 0 16 13" fill="none"><path d="M2 6.5l4 4L14 2.5" stroke="#FF9500" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+        <div class="group-footer">大小周：2026年12月14日这一周（周一至周日）为大周。某一周内只要有法定节假日或调休上班日，这一周就不参与大小周轮流，大小周自动顺延到下一周。</div>
+        <div class="group" id="weekday-group" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 铃声选择 -->
+    <section class="push-page" id="page-sound" aria-label="铃声">
+      <div class="navbar" style="margin-top:56px; flex:none;">
+        <button class="nav-side" onclick="popPage('page-sound')">
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none"><path d="M9.5 2L2.5 10l7 8" stroke="#FF9500" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="sound-back-title">添加闹钟</span>
+        </button>
+        <span class="nav-title">铃声</span>
+        <span></span>
+      </div>
+      <div class="push-body" style="padding-top:4px;">
+        <div class="group" id="sound-group"></div>
+        <div class="group-footer">「默认铃声」使用系统提示音；「晨曦 / 雷达 / 经典」是 App 内置的自制铃声（真机上响铃）。预览页不出声。</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="jump" id="jump">
+  <button data-go="list" class="active">闹钟列表</button>
+  <button data-go="edit-new">添加闹钟</button>
+  <button data-go="edit-existing">编辑闹钟</button>
+  <button data-go="repeat">重复设置</button>
+  <button data-go="sound">铃声选择</button>
+</nav>
+<p class="hint">底部按钮只是预览导航，可快速跳到对应界面；在手机框里操作更接近真实流程。时间显示按你的系统时区和 12/24 小时制习惯，这里固定为 24 小时制样式。</p>
+
+<script>
+'use strict';
+
+/* ================= 大小周 / 节假日 / 调休 逻辑（与 App 的 WorkdayCalculator 一致） ================= */
+const HOLIDAYS = new Set();
+const MAKEUP = new Set();
+function pad2(n) { return String(n).padStart(2, '0'); }
+function dkey(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+function addRange(set, y, m, d1, d2) { for (let d = d1; d <= d2; d++) set.add(dkey(y, m, d)); }
+// 2026（国办发明电〔2025〕7号）
+addRange(HOLIDAYS, 2026, 1, 1, 3); addRange(HOLIDAYS, 2026, 2, 15, 23); addRange(HOLIDAYS, 2026, 4, 4, 6);
+addRange(HOLIDAYS, 2026, 5, 1, 5); addRange(HOLIDAYS, 2026, 6, 19, 21); addRange(HOLIDAYS, 2026, 9, 25, 27);
+addRange(HOLIDAYS, 2026, 10, 1, 7);
+[[2026,1,4],[2026,2,14],[2026,2,28],[2026,5,9],[2026,9,20],[2026,10,10]].forEach(a => MAKEUP.add(dkey(a[0], a[1], a[2])));
+// 2027（国办发明电〔2026〕10号）
+addRange(HOLIDAYS, 2027, 1, 1, 3); addRange(HOLIDAYS, 2027, 2, 5, 13); addRange(HOLIDAYS, 2027, 4, 3, 5);
+addRange(HOLIDAYS, 2027, 5, 1, 5); addRange(HOLIDAYS, 2027, 6, 9, 9); addRange(HOLIDAYS, 2027, 9, 15, 15);
+addRange(HOLIDAYS, 2027, 10, 1, 7);
+[[2027,1,31],[2027,2,14],[2027,5,8],[2027,9,26],[2027,10,9]].forEach(a => MAKEUP.add(dkey(a[0], a[1], a[2])));
+
+const DAY = 86400000;
+const WEEK = 7 * DAY;
+const BASE_MONDAY = Date.UTC(2026, 11, 14); // 2026-12-14 周一 = 基准大周
+const WD_NAME = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+function utcOf(y, m, d) { return Date.UTC(y, m - 1, d); }
+function ymdOf(ms) { const t = new Date(ms); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+function keyOfMs(ms) { const a = ymdOf(ms); return dkey(a[0], a[1], a[2]); }
+function isoWeekday(y, m, d) { const w = new Date(utcOf(y, m, d)).getUTCDay(); return w === 0 ? 7 : w; } // 1=周一 ... 7=周日
+function mondayOf(y, m, d) { return utcOf(y, m, d) - (isoWeekday(y, m, d) - 1) * DAY; }
+function isSpecialWeek(mondayMs) {
+  for (let i = 0; i < 7; i++) { const k = keyOfMs(mondayMs + i * DAY); if (HOLIDAYS.has(k) || MAKEUP.has(k)) return true; }
+  return false;
+}
+function parityOf(y, m, d) {
+  const target = mondayOf(y, m, d);
+  let cur = BASE_MONDAY, p = 0; // 0=大周 1=小周
+  while (cur < target) { if (!isSpecialWeek(cur)) p ^= 1; cur += WEEK; }
+  while (cur > target) { const prev = cur - WEEK; if (!isSpecialWeek(prev)) p ^= 1; cur = prev; }
+  return p === 0 ? '大周' : '小周';
+}
+function kindOf(y, m, d) {
+  const k = dkey(y, m, d);
+  if (HOLIDAYS.has(k)) return '法定节假日';
+  if (MAKEUP.has(k)) return '调休上班';
+  const w = isoWeekday(y, m, d);
+  if (w <= 5) return '工作日';
+  if (w === 6) return parityOf(y, m, d) === '大周' ? '周末休息' : '工作日';
+  return '周末休息';
+}
+
+/* ================= 数据模型 ================= */
+const SOUNDS = [
+  { id: 'default', name: '默认铃声' },
+  { id: 'chime.wav', name: '晨曦' },
+  { id: 'radar.wav', name: '雷达' },
+  { id: 'classic.wav', name: '经典' },
+];
+const WEEKDAY_ORDER = [2, 3, 4, 5, 6, 7, 1]; // 周一 ... 周日（与 App 的 calendarWeekday 一致：1=周日 ... 7=周六）
+
+const state = {
+  alarms: [
+    { id: 1, hour: 7, minute: 0, rule: { kind: 'workdays', weekdays: [] }, label: '起床', sound: 'default', enabled: true, snooze: true },
+    { id: 2, hour: 8, minute: 15, rule: { kind: 'workdays', weekdays: [] }, label: '', sound: 'chime.wav', enabled: true, snooze: true },
+    { id: 3, hour: 9, minute: 30, rule: { kind: 'custom', weekdays: [2, 4, 6] }, label: '健身', sound: 'radar.wav', enabled: false, snooze: true },
+  ],
+  draft: null,
+  editIndex: -1,   // -1 表示新建
+  nextId: 4,
+};
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function soundName(id) { const s = SOUNDS.find(x => x.id === id); return s ? s.name : '默认铃声'; }
+function weekdayName(calWd) { return WD_NAME[calWd === 1 ? 7 : calWd - 1]; } // 入参：1=周日 ... 7=周六
+function customSummary(weekdays) {
+  const ordered = WEEKDAY_ORDER.filter(w => weekdays.includes(w));
+  if (ordered.length === 0) return '永不';
+  if (ordered.length === 7) return '每天';
+  return ordered.map(weekdayName).join('、');
+}
+function ruleSummary(rule) {
+  if (rule.kind === 'workdays') return '工作日';
+  if (rule.kind === 'everyday') return '每天';
+  return customSummary(rule.weekdays);
+}
+function alarmSubtitle(a) {
+  const s = ruleSummary(a.rule);
+  return a.label ? s + '，' + a.label : s;
+}
+function alarmTimeText(a) { return a.hour + ':' + pad2(a.minute); }
+function matchesRule(rule, y, m, d) {
+  if (rule.kind === 'workdays') return kindOf(y, m, d) === '工作日' || kindOf(y, m, d) === '调休上班';
+  if (rule.kind === 'everyday') return true;
+  const calWd = isoWeekday(y, m, d) === 7 ? 1 : isoWeekday(y, m, d) + 1; // Calendar weekday: 1=周日 ... 7=周六
+  return rule.weekdays.includes(calWd);
+}
+
+/* ================= 渲染：列表 ================= */
+const CHECK_SVG = '<svg width="16" height="13" viewBox="0 0 16 13" fill="none"><path d="M2 6.5l4 4L14 2.5" stroke="#FF9500" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function sortedIndices() {
+  return state.alarms.map((a, i) => i).sort((x, y) => {
+    const a = state.alarms[x], b = state.alarms[y];
+    return a.hour - b.hour || a.minute - b.minute;
+  });
+}
+
+function renderList() {
+  const rowsEl = document.getElementById('alarm-rows');
+  const order = sortedIndices();
+  if (order.length === 0) {
+    rowsEl.innerHTML = '<div class="empty">点右上角 ＋ 添加闹钟</div>';
+  } else {
+    rowsEl.innerHTML = order.map(i => {
+      const a = state.alarms[i];
+      return '<div class="alarm-row' + (a.enabled ? '' : ' off') + '" onclick="openEdit(' + i + ')">' +
+        '<div>' +
+          '<div class="alarm-time">' + alarmTimeText(a) + '</div>' +
+          '<div class="alarm-sub">' + escapeHtml(alarmSubtitle(a)) + '</div>' +
+        '</div>' +
+        '<button class="switch' + (a.enabled ? ' on' : '') + '" aria-label="开关" onclick="event.stopPropagation(); toggleAlarm(' + i + ')"></button>' +
+      '</div>';
+    }).join('');
+  }
+  renderFooter();
+}
+
+function renderFooter() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  const wd = isoWeekday(y, m, d);
+  const parity = parityOf(y, m, d);
+  const suffix = parity === '大周' ? '双休' : '单休，周六上班';
+  const el = document.getElementById('list-footer');
+  el.innerHTML =
+    '<div>今天 ' + m + '月' + d + '日 ' + WD_NAME[wd] + ' · ' + kindOf(y, m, d) + '</div>' +
+    '<div>本周：' + parity + '（' + suffix + '） · 节假日数据 2026–2027</div>';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ================= 列表交互 ================= */
+function toggleAlarm(i) {
+  state.alarms[i].enabled = !state.alarms[i].enabled;
+  renderList();
+}
+
+/* ================= 编辑面板 ================= */
+function openNew() {
+  state.editIndex = -1;
+  state.draft = { hour: 7, minute: 0, rule: { kind: 'workdays', weekdays: [] }, label: '', sound: 'default', enabled: true, snooze: true };
+  showSheet();
+}
+function openEdit(i) {
+  state.editIndex = i;
+  state.draft = clone(state.alarms[i]);
+  showSheet();
+}
+function showSheet() {
+  closePages();
+  renderEdit();
+  document.getElementById('dim').classList.add('show');
+  document.getElementById('sheet-edit').classList.add('open');
+  updateJump('edit-new');
+}
+function closeSheet() {
+  document.getElementById('sheet-edit').classList.remove('open');
+  document.getElementById('dim').classList.remove('show');
+  closePages();
+  updateJump('list');
+}
+function saveDraft() {
+  if (!state.draft) return;
+  if (state.editIndex === -1) {
+    const copy = clone(state.draft);
+    copy.id = state.nextId++;
+    state.alarms.push(copy);
+  } else {
+    const copy = clone(state.draft);
+    copy.id = state.alarms[state.editIndex].id;
+    state.alarms[state.editIndex] = copy;
+  }
+  closeSheet();
+  renderList();
+}
+
+function renderEdit() {
+  const d = state.draft;
+  if (!d) return;
+  document.getElementById('edit-title').textContent = state.editIndex === -1 ? '添加闹钟' : '编辑闹钟';
+  document.getElementById('repeat-back-title').textContent = document.getElementById('edit-title').textContent;
+  document.getElementById('sound-back-title').textContent = document.getElementById('edit-title').textContent;
+  document.getElementById('edit-repeat-value').textContent = ruleSummary(d.rule);
+  document.getElementById('edit-sound-value').textContent = soundName(d.sound);
+  const labelInput = document.getElementById('edit-label');
+  if (document.activeElement !== labelInput) labelInput.value = d.label;
+  document.getElementById('edit-snooze').classList.toggle('on', d.snooze);
+  renderWheel();
+}
+
+function toggleSnooze() {
+  if (!state.draft) return;
+  state.draft.snooze = !state.draft.snooze;
+  document.getElementById('edit-snooze').classList.toggle('on', state.draft.snooze);
+}
+
+/* ---------- 滚轮 ---------- */
+const HOURS = Array.from({ length: 24 }, (_, i) => pad2(i));
+const MINUTES = Array.from({ length: 60 }, (_, i) => pad2(i));
+
+function renderWheel() {
+  const d = state.draft;
+  paintWheelColumn('wheel-hour', HOURS, d.hour, idx => { state.draft.hour = idx; renderWheel(); });
+  paintWheelColumn('wheel-minute', MINUTES, d.minute, idx => { state.draft.minute = idx; renderWheel(); });
+}
+
+function paintWheelColumn(elId, values, selectedIdx, onSelect) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  for (let delta = -2; delta <= 2; delta++) {
+    const idx = selectedIdx + delta;
+    const div = document.createElement('div');
+    div.className = 'wheel-item';
+    const abs = Math.abs(delta);
+    div.style.opacity = abs === 0 ? '1' : (abs === 1 ? '0.5' : '0.22');
+    div.style.transform = 'scale(' + (abs === 0 ? 1 : (abs === 1 ? 0.88 : 0.8)) + ')';
+    if (idx >= 0 && idx < values.length) {
+      div.textContent = values[idx];
+      div.addEventListener('click', () => { if (idx !== selectedIdx) onSelect(idx); });
+    } else {
+      div.textContent = '';
+    }
+    el.appendChild(div);
+  }
+}
+
+function wheelStep(elId, delta) {
+  const d = state.draft;
+  if (!d) return;
+  if (elId === 'wheel-hour') {
+    const next = Math.min(23, Math.max(0, d.hour + delta));
+    if (next !== d.hour) { d.hour = next; renderWheel(); }
+  } else {
+    const next = Math.min(59, Math.max(0, d.minute + delta));
+    if (next !== d.minute) { d.minute = next; renderWheel(); }
+  }
+}
+['wheel-hour', 'wheel-minute'].forEach(id => {
+  document.getElementById(id).addEventListener('wheel', e => {
+    e.preventDefault();
+    wheelStep(id, e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+});
+document.getElementById('edit-label').addEventListener('input', e => {
+  if (state.draft) state.draft.label = e.target.value.trim();
+});
+
+/* ================= 重复设置页 ================= */
+function pushRepeat() {
+  renderRepeat();
+  document.getElementById('page-repeat').classList.add('in');
+  updateJump('repeat');
+}
+function pushSound() {
+  renderSound();
+  document.getElementById('page-sound').classList.add('in');
+  updateJump('sound');
+}
+function popPage(id) {
+  document.getElementById(id).classList.remove('in');
+  if (id === 'page-repeat') renderEdit();
+  updateJump(state.draft ? (state.editIndex === -1 ? 'edit-new' : 'edit-existing') : 'list');
+}
+function closePages() {
+  document.getElementById('page-repeat').classList.remove('in');
+  document.getElementById('page-sound').classList.remove('in');
+}
+
+function setRuleKind(kind) {
+  if (!state.draft) return;
+  if (kind === 'custom') {
+    if (state.draft.rule.kind !== 'custom') state.draft.rule = { kind: 'custom', weekdays: [2, 3, 4, 5, 6] };
+  } else {
+    state.draft.rule = { kind: kind, weekdays: [] };
+  }
+  renderRepeat();
+  renderEdit();
+}
+function toggleWeekday(w) {
+  if (!state.draft) return;
+  const set = state.draft.rule.weekdays;
+  const i = set.indexOf(w);
+  if (i === -1) set.push(w); else set.splice(i, 1);
+  renderRepeat();
+  renderEdit();
+}
+
+function renderRepeat() {
+  const rule = state.draft.rule;
+  ['workdays', 'everyday', 'custom'].forEach(k => {
+    document.getElementById('opt-' + k).classList.toggle('selected', rule.kind === k);
+  });
+  const group = document.getElementById('weekday-group');
+  if (rule.kind !== 'custom') { group.style.display = 'none'; group.innerHTML = ''; return; }
+  group.style.display = 'block';
+  group.innerHTML = WEEKDAY_ORDER.map(w =>
+    '<div class="row static toggle-row">' +
+      '<span class="opt-title">' + weekdayName(w) + '</span>' +
+      '<button class="switch' + (rule.weekdays.includes(w) ? ' on' : '') + '" aria-label="' + weekdayName(w) + '" onclick="toggleWeekday(' + w + ')"></button>' +
+    '</div>'
+  ).join('');
+}
+
+/* ================= 铃声页 ================= */
+function renderSound() {
+  const group = document.getElementById('sound-group');
+  group.innerHTML = SOUNDS.map(s => {
+    const on = state.draft && state.draft.sound === s.id;
+    return '<div class="opt-row' + (on ? ' selected' : '') + '" onclick="pickSound(\'' + s.id + '\')">' +
+      '<div class="opt-title">' + s.name + '</div>' +
+      '<span class="opt-check">' + CHECK_SVG + '</span>' +
+    '</div>';
+  }).join('');
+}
+function pickSound(id) {
+  if (!state.draft) return;
+  state.draft.sound = id;
+  renderSound();
+  renderEdit();
+}
+
+/* ================= 底部预览导航 ================= */
+function updateJump(which) {
+  document.querySelectorAll('#jump button').forEach(b => {
+    b.classList.toggle('active', b.dataset.go === which);
+  });
+}
+document.getElementById('jump').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const go = btn.dataset.go;
+  if (go === 'list') {
+    closeSheet();
+    renderList();
+  } else if (go === 'edit-new') {
+    openNew();
+  } else if (go === 'edit-existing') {
+    if (state.alarms.length === 0) { openNew(); return; }
+    const first = sortedIndices()[0];
+    openEdit(first);
+  } else if (go === 'repeat') {
+    if (!state.draft) openNew();
+    pushRepeat();
+  } else if (go === 'sound') {
+    if (!state.draft) openNew();
+    pushSound();
+  }
+});
+
+/* Esc 逐层返回 */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const soundOpen = document.getElementById('page-sound').classList.contains('in');
+  const repeatOpen = document.getElementById('page-repeat').classList.contains('in');
+  if (soundOpen) { popPage('page-sound'); return; }
+  if (repeatOpen) { popPage('page-repeat'); return; }
+  if (document.getElementById('sheet-edit').classList.contains('open')) closeSheet();
+});
+
+/* ================= 状态栏时间 ================= */
+function tickClock() {
+  const d = new Date();
+  document.getElementById('status-clock').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+tickClock();
+setInterval(tickClock, 15000);
+setInterval(renderFooter, 60000);
+
+/* 初始化 */
+renderList();
+</script>
+</body>
+</html>

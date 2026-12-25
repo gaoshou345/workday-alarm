@@ -95,7 +95,7 @@ struct AlarmListView: View {
     private var weekStatusText: String {
         let day = CivilDay(date: now)
         let parity = calculator.parity(ofWeekContaining: day)
-        let suffix = parity == .big ? "双休" : "单休（周六上班）"
+        let suffix = parity == .big ? "双休" : "单休，周六上班"
         let years = HolidayData.coveredYears.map(String.init).joined(separator: "–")
         return "本周：\(parity.displayName)（\(suffix)） · 节假日数据 \(years)"
     }
